@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vault Platform (Target Co) - Supply Chain & Competitive Analysis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0B0F1A; font-family: 'Inter', sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState } = React;
+
+const C = {
+  bg:"#0B0F1A",card:"#131825",border:"#1E2A42",accent:"#3B82F6",
+  accentGlow:"rgba(59,130,246,0.15)",orange:"#F59E0B",orangeGlow:"rgba(245,158,11,0.12)",
+  green:"#10B981",purple:"#8B5CF6",purpleGlow:"rgba(139,92,246,0.12)",
+  red:"#EF4444",cyan:"#06B6D4",cyanGlow:"rgba(6,182,212,0.12)",
+  t1:"#E2E8F0",t2:"#94A3B8",t3:"#64748B",white:"#FFFFFF",
+};
+
+const SupplyChainDiagram = () => {
+  const W=920, H=520;
+  const layers = [
+    { label:"UNDERLYING PROTOCOLS", sub:"Yield Sources", y:60, color:C.green,
+      items:["Aave","Compound","Pendle","Curve","EigenLayer","Morpho Mkts"] },
+    { label:"VAULT INFRASTRUCTURE", sub:"Smart Contract Layer", y:180, color:C.purple,
+      items:["Morpho Vaults","Euler Vault Kit","Target Co Vaults","Yearn V3","Veda Toolkit"] },
+    { label:"CURATION / ALLOCATION", sub:"Strategy & Risk Mgmt", y:300, color:C.orange,
+      items:["Gauntlet","Steakhouse","Re7 Labs","Target Co Team","Chaos Labs"] },
+    { label:"DISTRIBUTION / DEMAND", sub:"Capital Sources", y:420, color:C.cyan,
+      items:["Retail Depositors","Chain Partners","Institutional","DAOs / Treasuries","Points Campaigns"] },
+  ];
+  const isTarget = (s) => s.includes("Target Co");
+
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto"}}>
+      {[0,1,2].map(li => {
+        const fromY=layers[li].y+36, toY=layers[li+1].y-4;
+        return <g key={li} opacity={0.15}>
+          {[0.35,0.5,0.65].map((p,i) => <line key={i} x1={W*p} y1={fromY} x2={W*p} y2={toY} stroke={layers[li].color} strokeWidth={1} strokeDasharray="3,6"/>)}
+        </g>;
+      })}
+      <rect x={490} y={168} width={112} height={172} rx={8} fill="none" stroke={C.accent} strokeWidth={2} strokeDasharray="6,3" opacity={0.35}/>
+      <text x={546} y={162} textAnchor="middle" fontSize={9} fill={C.accent} fontFamily="'JetBrains Mono',monospace" fontWeight={700} letterSpacing={1}>TARGET CO SPANS BOTH</text>
+      {layers.map((l,li) => <g key={li}>
+        <text x={16} y={l.y+6} fontSize={9} fill={l.color} fontFamily="'JetBrains Mono',monospace" fontWeight={700} letterSpacing={1.5} opacity={0.9}>{l.label}</text>
+        <text x={16} y={l.y+18} fontSize={8} fill={C.t3} fontFamily="'JetBrains Mono',monospace">{l.sub}</text>
+        {l.items.map((item,ii) => {
+          const iw=130, gap=12, tw=l.items.length*iw+(l.items.length-1)*gap;
+          const sx=(W-tw)/2, x=sx+ii*(iw+gap), y=l.y+24, ic=isTarget(item);
+          return <g key={ii}>
+            {ic && <rect x={x-3} y={y-3} width={iw+6} height={30} rx={8} fill={C.accentGlow} stroke={C.accent} strokeWidth={1.5}/>}
+            <rect x={x} y={y} width={iw} height={24} rx={5} fill={ic?C.accent:C.card} stroke={ic?C.accent:C.border} strokeWidth={ic?0:1} opacity={ic?1:0.85}/>
+            <text x={x+iw/2} y={y+15} textAnchor="middle" fontSize={10} fill={ic?C.white:C.t1} fontFamily="'JetBrains Mono',monospace" fontWeight={ic?700:500}>{item}</text>
+          </g>;
+        })}
+      </g>)}
+    </svg>
+  );
+};
+
+const competitors = [
+  { name:"Morpho", tvl:"$5B+ eco", color:"#7C3AED", type:"VAULT PRIMITIVE",
+    desc:"The foundational lending primitive and vault infrastructure. Morpho Vaults V2 provides ERC-4626 contracts with role-based access, timelocked parameters, and adapter-based multi-protocol allocation. 25+ audits, immutable contracts. Curators like Gauntlet and Steakhouse build on top.",
+    vs:"Morpho provides the rails; Target Co built its own competing rails AND acts as its own curator. Morpho's infrastructure is more battle-tested and widely adopted, but Target Co argues vertical integration (owning both vault layer + curation) creates a better institutional product. Morpho doesn't manage deposits or run chain partnerships — Target Co does both." },
+  { name:"Gauntlet", tvl:"$1.4B", color:"#F59E0B", type:"CURATOR / RISK",
+    desc:"Leading independent vault curator. Manages families of Morpho vaults with explicit risk bands: Prime (conservative), Core (balanced), Frontier (higher-risk). Model-driven quantitative approach.",
+    vs:"Gauntlet is a pure risk/strategy firm curating on Morpho's infra — they don't own the vault layer or run chain bootstrapping deals. Longer track record and more TVL under curation. Target Co competes on curation quality but also bundles vault infrastructure + distribution + chain partnerships that Gauntlet doesn't offer." },
+  { name:"Steakhouse / Re7", tvl:"$610M (Re7)", color:"#10B981", type:"CURATOR / RISK",
+    desc:"Independent curators operating on Morpho, Euler, Kamino, and other vault primitives. Steakhouse originated from MakerDAO/Sky. Re7 curates across 4+ platforms. Both are Kamino Lend V2 risk contributors on Solana.",
+    vs:"Pure-play curators on other people's infrastructure. Multi-platform presence but don't own vault contracts or the depositor relationship end-to-end. Target Co's vertical integration means it controls the full stack from vault deployment to depositor acquisition." },
+  { name:"Veda", tvl:"~$991M", color:"#06B6D4", type:"VAULT INFRA",
+    desc:"Yield vault infrastructure toolkit. More of an infra layer that enables others to build and deploy vaults. Positioned as tooling rather than direct-to-depositor.",
+    vs:"Veda is infra/tooling-focused; Target Co is direct-to-depositor and runs the allocation itself. Target Co has the institutional distribution angle (staking-provider and enterprise channels) that Veda lacks, but Veda's pure infra positioning may be more defensible long-term." },
+  { name:"Yearn Finance", tvl:"Legacy", color:"#6366F1", type:"VAULT PROTOCOL",
+    desc:"The original DeFi vault aggregator. Pioneered automated yield strategies. V3 vaults still active. DAO-governed, fully decentralized. Deep ecosystem trust from 2020-era DeFi.",
+    vs:"Yearn is more decentralized and DAO-governed; Target Co is company-run. Yearn has stronger DeFi-native credibility but less institutional focus. Different customer segments — Target Co targets institutional/enterprise market that Yearn never pursued." },
+  { name:"Spark / ether.fi / Mellow", tvl:"$1.7B / $345M / $113M", color:"#EC4899", type:"ECOSYSTEM-SPECIFIC",
+    desc:"Spark routes yield within MakerDAO/Sky. ether.fi Liquid focuses on EigenLayer restaking. Mellow provides modular restaking vaults. Each tied to a specific ecosystem or yield source.",
+    vs:"Narrower in scope — each tied to one ecosystem or yield type. Target Co positions as chain-agnostic and strategy-agnostic. But specificity can be a strength: Spark's MakerDAO integration and ether.fi's EigenLayer focus create deeper moats in their respective niches." },
+  { name:"Maple Finance", tvl:"~$4B+", color:"#EF4444", type:"INSTL. CREDIT",
+    desc:"Institutional credit with structured fixed-term loans, crypto-backed working capital. Revenue from loan origination and interest spreads. Largest institutional DeFi lending platform.",
+    vs:"Different models: Maple originates loans (borrower-facing), Target Co optimizes yield (depositor-facing). Maple has real, disclosed revenue from lending spreads. Target Co's planned liquidation-protection product could bridge into credit territory but isn't launched yet. Maple is further along with $4B+ TVL and actual cash-flowing operations." },
+];
+
+const Card = ({ name, tvl, color, type, desc, vs, open, toggle }) => (
+  <div onClick={toggle} style={{
+    background:C.card, border:`1px solid ${open?color:C.border}`, borderRadius:10,
+    padding:"14px 18px", cursor:"pointer", transition:"all 0.25s",
+    boxShadow:open?`0 0 20px ${color}22`:"none",
+  }}>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:open?10:0}}>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <div style={{width:8,height:8,borderRadius:"50%",background:color,boxShadow:`0 0 8px ${color}`}}/>
+        <span style={{color:C.t1,fontWeight:700,fontSize:14,fontFamily:"'JetBrains Mono',monospace"}}>{name}</span>
+        <span style={{fontSize:9,color:C.t3,background:C.bg,padding:"2px 8px",borderRadius:4,fontFamily:"'JetBrains Mono',monospace",letterSpacing:0.5}}>{type}</span>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:12}}>
+        {tvl && <span style={{color:C.t2,fontSize:12,fontFamily:"'JetBrains Mono',monospace"}}>{tvl} TVL</span>}
+        <span style={{color:C.t3,fontSize:16,transform:open?"rotate(180deg)":"rotate(0)",transition:"transform 0.2s"}}>▾</span>
+      </div>
+    </div>
+    {open && <div style={{paddingTop:8,borderTop:`1px solid ${C.border}`,marginTop:4}}>
+      <p style={{color:C.t2,fontSize:12,lineHeight:1.6,margin:"0 0 10px 0"}}>{desc}</p>
+      <div style={{background:C.bg,borderRadius:6,padding:"10px 14px",borderLeft:`3px solid ${C.accent}`}}>
+        <span style={{fontSize:9,color:C.accent,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:1}}>VS TARGET CO</span>
+        <p style={{color:C.t1,fontSize:12,lineHeight:1.6,margin:"6px 0 0 0"}}>{vs}</p>
+      </div>
+    </div>}
+  </div>
+);
+
+function App() {
+  const [idx, setIdx] = useState(null);
+  return (
+    <div style={{background:C.bg,minHeight:"100vh",padding:"32px 24px"}}>
+      <div style={{maxWidth:960,margin:"0 auto"}}>
+        <div style={{marginBottom:40}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
+            <div style={{width:28,height:28,borderRadius:6,background:C.white}}></div>
+            <span style={{color:C.t3,fontSize:10,fontFamily:"'JetBrains Mono',monospace",letterSpacing:2,fontWeight:600}}>M&A EVALUATION · SAMPLE · NAMES REDACTED</span>
+          </div>
+          <h1 style={{color:C.t1,fontSize:28,fontWeight:800,margin:"0 0 4px 0",fontFamily:"'JetBrains Mono',monospace",letterSpacing:-0.5}}>
+            Target Co
+          </h1>
+          <p style={{color:C.t2,fontSize:13,margin:0,lineHeight:1.5}}>DeFi Vault Supply Chain Position & Competitive Differentiation</p>
+        </div>
+
+        <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:12,padding:"24px 20px 16px",marginBottom:12}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16}}>
+            <span style={{fontSize:9,color:C.accent,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:1.5,background:C.accentGlow,padding:"3px 8px",borderRadius:4}}>FIGURE 1</span>
+            <span style={{color:C.t1,fontSize:14,fontWeight:700,fontFamily:"'JetBrains Mono',monospace"}}>DeFi Vault Supply Chain</span>
+          </div>
+          <SupplyChainDiagram />
+          <p style={{color:C.t3,fontSize:10,fontFamily:"'JetBrains Mono',monospace",margin:"12px 0 0 0",lineHeight:1.6}}>
+            Most competitors operate in one layer. Morpho provides vault infrastructure; Gauntlet/Steakhouse/Re7 provide curation.
+            Target Co is vertically integrated across both the infrastructure and curation layers, and additionally operates in the distribution
+            layer through chain partnerships and institutional sales. This vertical integration is both its differentiation and its risk.
+          </p>
+        </div>
+
+        <div style={{background:C.accentGlow,border:`1px solid ${C.accent}33`,borderRadius:10,padding:"16px 20px",marginBottom:32,borderLeft:`3px solid ${C.accent}`}}>
+          <span style={{fontSize:9,color:C.accent,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:1}}>KEY INSIGHT</span>
+          <p style={{color:C.t1,fontSize:13,margin:"6px 0 0 0",lineHeight:1.7}}>
+            Target Co's hybrid positioning — simultaneously a <strong>vault protocol</strong> (vs. Morpho), a <strong>vault curator</strong> (vs. Gauntlet),
+            and a <strong>liquidity-as-a-service provider</strong> for new chains — means it competes on multiple fronts without clear dominance on any.
+            The bull case is that institutional clients prefer a single integrated vendor. The bear case is that specialists win each layer.
+          </p>
+        </div>
+
+        <div style={{marginBottom:16}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16}}>
+            <span style={{fontSize:9,color:C.orange,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:1.5,background:C.orangeGlow,padding:"3px 8px",borderRadius:4}}>FIGURE 2</span>
+            <span style={{color:C.t1,fontSize:14,fontWeight:700,fontFamily:"'JetBrains Mono',monospace"}}>Competitor Differentiation</span>
+          </div>
+          <p style={{color:C.t2,fontSize:12,margin:"0 0 16px 0",lineHeight:1.6}}>Click each competitor to expand the comparison. TVL figures as of Feb 2026.</p>
+        </div>
+
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          {competitors.map((c,i) => <Card key={i} {...c} open={idx===i} toggle={()=>setIdx(idx===i?null:i)} />)}
+        </div>
+
+        <div style={{marginTop:32,padding:"20px 24px",background:C.card,border:`1px solid ${C.border}`,borderRadius:12}}>
+          <span style={{fontSize:9,color:C.red,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:1}}>M&A ASSESSMENT</span>
+          <p style={{color:C.t1,fontSize:13,margin:"8px 0 0 0",lineHeight:1.8}}>
+            <strong>Target Co is best understood as a DeFi asset management firm</strong> (comparable to Gauntlet or Steakhouse)
+            that built its own vault infrastructure (comparable to Morpho) and added a chain bootstrapping / liquidity-as-a-service
+            business. Its venture funding is financing the team, partnerships, and go-to-market — not a proprietary technology moat.
+            The vault contracts are a necessary vehicle, not the value driver. The real assets are the institutional relationships,
+            the chain partnership pipeline, and the team's ability to curate risk-adjusted yield. The upcoming protection product (liquidation
+            protection) is the one feature that would be genuinely differentiated if successfully launched.
+          </p>
+        </div>
+
+        <p style={{color:C.t3,fontSize:9,fontFamily:"'JetBrains Mono',monospace",textAlign:"center",marginTop:24,letterSpacing:1}}>
+          SAMPLE WORK · NAMES REDACTED · M&A TEARSHEET · FEB 2026
+        </p>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
